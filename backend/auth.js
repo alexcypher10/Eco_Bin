@@ -4,6 +4,13 @@ function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;
 
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== "Administrator") {
+    return res.status(403).json({ error: "Only administrators can do this." });
+  }
+  next();
+}
+
   if (!token) {
     return res.status(401).json({ error: "Missing or invalid Authorization header." });
   }
@@ -17,4 +24,4 @@ function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+module.exports = { requireAuth, requireAdmin };
