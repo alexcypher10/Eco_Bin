@@ -1,7 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const db = require("./db");
-const { requireAuth, requireAdmin } = require("./auth.js");
+const { requireAuth} = require("./auth.js");
 
 const router = express.Router();
 router.use(requireAuth);
@@ -18,8 +18,6 @@ router.post("/invite", requireAdmin, (req, res) => {
   const { name, email, role } = req.body || {};
   if (!name || !email) return res.status(400).json({ error: "name and email are required." });
 
-  const finalRole = ROLES.includes(role) ? role : "Driver";
-
   const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email.toLowerCase());
   if (existing) return res.status(409).json({ error: "A user with that email already exists." });
 
@@ -28,13 +26,13 @@ router.post("/invite", requireAdmin, (req, res) => {
 
   const result = db
     .prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)")
-    .run(name, email.toLowerCase(), passwordHash, finalRole);
+    .run(name, email.toLowerCase(), passwordHash, role);
 
   res.status(201).json({
     id: result.lastInsertRowid,
     name,
     email: email.toLowerCase(),
-    role: finalRole,
+    role,
     tempPassword, // returned once so the admin can share it; not stored in plain text
   });
 });
