@@ -5,7 +5,6 @@ const { requireAuth} = require("./auth.js");
 
 const router = express.Router();
 router.use(requireAuth);
-const ROLES = db.ROLES;
 
 // GET /api/users — team list
 router.get("/", (req, res) => {
@@ -13,9 +12,9 @@ router.get("/", (req, res) => {
   res.json(rows);
 });
 
-// POST /api/users/invite — admin-only. Adds a team member with a temporary password.
-router.post("/invite", requireAdmin, (req, res) => {
-  const { name, email, role } = req.body || {};
+// POST /api/users/invite — add a team member with a temporary password
+router.post("/invite", (req, res) => {
+  const { name, email, role = "Driver" } = req.body || {};
   if (!name || !email) return res.status(400).json({ error: "name and email are required." });
 
   const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email.toLowerCase());
