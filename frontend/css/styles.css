@@ -99,7 +99,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
   flex-shrink: 0;
 }
 
-.brand-name { font-size: 60px; font-weight: 700; color: #fff; line-height: 1.4; }
+.brand-name { font-size: 60px; font-weight: 750; color: #fff; line-height: 1.2; }
 .brand-sub { font-size: 10px; letter-spacing: 0.08em; color: rgba(234,243,238,0.55); text-transform: uppercase; }
 
 .nav-group { flex: 1; display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
@@ -137,15 +137,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 .sidebar-help p:first-child { font-weight: 600; font-size: 13px; margin: 0 0 4px; color: #fff; }
 .sidebar-help p:last-child { font-size: 12px; color: rgba(234,243,238,0.65); margin: 0; }
 
-.sidebar-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(13, 47, 34, 0.45);
-  z-index: 9998;
-}
-.sidebar-backdrop.visible { display: block; }
-
 /* ---------- Main column ---------- */
 .main {
   display: flex;
@@ -162,20 +153,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
-
-.hamburger-btn {
-  display: none;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-600);
-  flex-shrink: 0;
-}
-.hamburger-btn svg { width: 18px; height: 18px; }
 
 .topbar h1 { font-size: 20px; }
 
@@ -244,7 +221,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 
 .user-chip .name { font-size: 13px; font-weight: 600; }
 .user-chip .role { font-size: 11px; color: var(--text-400); }
-.user-chip-text { min-width: 0; }
 
 .content { padding: 28px 32px 48px; flex: 1; }
 
@@ -678,27 +654,6 @@ tbody tr:hover { background: var(--bg); cursor: pointer; }
 .report-info .rp-title { font-weight: 600; font-size: 13.5px; }
 .report-info .rp-sub { font-size: 12px; color: var(--text-400); margin-top: 2px; }
 
-/* ---------- Modal ---------- */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(13, 47, 34, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 200;
-}
-
-.modal-box {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  width: 100%;
-  max-width: 400px;
-  box-shadow: var(--shadow-md);
-}
-
 /* ---------- Utility ---------- */
 .mt-16 { margin-top: 16px; }
 .hidden { display: none !important; }
@@ -710,75 +665,10 @@ tbody tr:hover { background: var(--bg); cursor: pointer; }
 
 @media (max-width: 780px) {
   .app-shell { grid-template-columns: 1fr; }
-
-  /* Sidebar becomes an off-canvas drawer instead of disappearing */
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 240px;
-    max-width: 80vw;
-    z-index: 9999;
-    transform: translateX(-100%);
-    transition: transform 0.22s ease;
-  }
-  .sidebar.open { transform: translateX(0); }
-
-  .hamburger-btn { display: flex; }
-
+  .sidebar { display: none; }
   .login-shell { grid-template-columns: 1fr; }
-
-  /* Compact hero band instead of hiding it — keeps the brand/color identity
-     on mobile without eating the whole screen with the desktop feature list. */
-  .login-hero {
-    padding: 28px 24px;
-    min-height: 0;
-  }
-  .login-hero-mid { margin: 0; }
-  .login-hero h1 { font-size: 26px; }
-  .login-hero .lede,
-  .login-hero .feature-list {
-    display: none;
-  }
-  .login-hero > div:last-child { display: none; } /* spacer div, desktop-only */
-
+  .login-hero { display: none; }
   .stat-grid, .metric-row { grid-template-columns: 1fr; }
-
-  /* Topbar: less padding, let the title truncate instead of forcing overflow */
-  .topbar { padding: 14px 16px; gap: 10px; }
-  .topbar h1 { font-size: 16px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .topbar-search { display: none; }
-  .topbar-right { gap: 8px; }
-  .user-chip-text { display: none; }
-  .icon-btn { width: 32px; height: 32px; }
-  .avatar { width: 32px; height: 32px; font-size: 12px; }
-
-  .content { padding: 16px; }
-
-  .page-header { flex-direction: column; align-items: stretch; gap: 12px; }
-  .page-header > *:last-child:not(:only-child) { width: 100%; }
-  .page-header .btn, .page-header select { width: 100%; justify-content: center; }
-
-  /* Tables scroll horizontally inside their card instead of squeezing/wrapping */
-  .card, .card-table { overflow-x: auto; }
-  table { min-width: 560px; }
-
-  .table-toolbar { flex-wrap: wrap; }
-  .table-toolbar .search-field { flex-basis: 100%; }
-
-  .detail-grid, .grid-2, .settings-grid { gap: 12px; }
-  .gauge-wrap { padding: 16px 8px; }
-
-  .route-card { flex-wrap: wrap; }
-  .route-info { flex: 1 1 200px; }
-  .route-meta { flex: 1 1 100%; text-align: left; margin-top: 4px; }
-
-  .login-panel { padding: 28px 20px; }
-}
-
-@media (min-width: 781px) {
-  .sidebar-backdrop { display: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
