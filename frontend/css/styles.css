@@ -99,7 +99,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
   flex-shrink: 0;
 }
 
-.brand-name { font-size: 60px; font-weight: 700; color: #fff; line-height: 1.2; }
+.brand-name { font-size: 60px; font-weight: 650; color: #fff; line-height: 1.2; }
 .brand-sub { font-size: 10px; letter-spacing: 0.08em; color: rgba(234,243,238,0.55); text-transform: uppercase; }
 
 .nav-group { flex: 1; display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
