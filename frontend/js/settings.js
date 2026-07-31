@@ -101,11 +101,17 @@ async function teamSection(container) {
     return;
   }
 
+  const currentUser = EcoBinAPI.getCachedUser();
+  const isAdmin = currentUser && currentUser.role === "Administrator";
+
   container.innerHTML = `
     <div class="card">
       <div class="card-header">
         <h3>Team access</h3>
-        <button class="btn btn-secondary" id="invite-btn">+ Invite member</button>
+        ${isAdmin
+          ? `<button class="btn btn-secondary" id="invite-btn">+ Invite member</button>`
+          : `<span class="muted" style="font-size:12px;">Only administrators can invite members</span>`
+        }
       </div>
       <table>
         <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
@@ -116,24 +122,91 @@ async function teamSection(container) {
       <p class="muted" id="invite-status" style="margin-top:12px;"></p>
     </div>`;
 
-  document.getElementById("invite-btn").addEventListener("click", async () => {
-    const name = prompt("Team member's name:");
-    if (!name) return;
-    const email = prompt("Team member's email:");
-    if (!email) return;
-    const role = prompt("Role (e.g. Driver, Dispatcher):", "Driver") || "Driver";
+  if (!isAdmin) return;
 
-    const status = document.getElementById("invite-status");
-    status.textContent = "Sending invite…";
+  document.getElementById("invite-btn").addEventListener("click", openInviteModal);
+}
+
+function openInviteModal() {
+  const existing = document.getElementById("invite-modal-overlay");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.id = "invite-modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal-box">
+      <h3 style="margin-bottom:4px;">Invite a team member</h3>
+      <p class="muted" style="margin:0 0 18px;">They'll get a temporary password to sign in and change.</p>
+
+      <form id="invite-form">
+        <div class="field">
+          <label for="invite-name">Full name</label>
+          <input type="text" id="invite-name" placeholder="Jane Doe" required />
+        </div>
+        <div class="field">
+          <label for="invite-email">Email address</label>
+          <input type="email" id="invite-email" placeholder="jane@ecobin.io" required />
+        </div>
+        <div class="field">
+          <label for="invite-role">Role</label>
+          <select id="invite-role" class="select-field" style="width:100%;">
+            <option value="Driver">Driver</option>
+            <option value="Dispatcher">Dispatcher</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+        </div>
+        <div class="form-error" id="invite-error"></div>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button type="button" class="btn btn-secondary" id="invite-cancel" style="flex:1;">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="invite-submit" style="flex:1;">Send invite</button>
+        </div>
+      </form>
+    </div>`;
+
+  document.body.appendChild(overlay);
+
+  function closeModal() {
+    overlay.remove();
+  }
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeModal();
+  });
+  document.getElementById("invite-cancel").addEventListener("click", closeModal);
+
+  document.getElementById("invite-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorBox = document.getElementById("invite-error");
+    errorBox.classList.remove("visible");
+
+    const name = document.getElementById("invite-name").value.trim();
+    const email = document.getElementById("invite-email").value.trim();
+    const role = document.getElementById("invite-role").value;
+    const submitBtn = document.getElementById("invite-submit");
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+
     try {
       const result = await EcoBinAPI.inviteTeamMember({ name, email, role });
-      status.textContent = `Invited ${result.name}. Temporary password: ${result.tempPassword}`;
-      document.getElementById("team-tbody").insertAdjacentHTML(
-        "beforeend",
-        `<tr><td>${result.name}</td><td>${result.email}</td><td>${result.role}</td></tr>`
-      );
+      closeModal();
+      const status = document.getElementById("invite-status");
+      if (status) {
+        status.textContent = `Invited ${result.name} (${result.role}). Temporary password: ${result.tempPassword}`;
+      }
+      const tbody = document.getElementById("team-tbody");
+      if (tbody) {
+        tbody.insertAdjacentHTML(
+          "beforeend",
+          `<tr><td>${result.name}</td><td>${result.email}</td><td>${result.role}</td></tr>`
+        );
+      }
     } catch (err) {
-      status.textContent = err.message;
+      errorBox.textContent = err.message;
+      errorBox.classList.add("visible");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send invite";
     }
   });
 }
@@ -172,17 +245,22 @@ function render() {
         ${SETTINGS_TABS.map(
           (t, i) => `<button data-key="${t.key}" class="${i === 0 ? "active" : ""}">${t.label}</button>`
         ).join("")}
+        <button id="logout-btn" style="margin-top:14px; color:var(--red-600); border-top:1px solid var(--border); padding-top:14px;">Log out</button>
       </nav>
       <div id="settings-content"></div>
     </div>
   `;
 
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    if (confirm("Sign out of EcoBin?")) EcoBinAPI.logout();
+  });
+
   renderSection("profile");
 
   document.getElementById("settings-nav").addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn) return;
-    document.querySelectorAll("#settings-nav button").forEach((b) => b.classList.remove("active"));
+    if (!btn || btn.id === "logout-btn") return;
+    document.querySelectorAll("#settings-nav button[data-key]").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     renderSection(btn.dataset.key);
   });
