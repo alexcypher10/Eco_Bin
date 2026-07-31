@@ -20,7 +20,7 @@ cp .env.example .env
 npm start
 ```
 
-The server starts on `http://localhost:3000` by default and creates
+The server starts on `https://eco-bin-yfmb.onrender.com/api` by default and creates
 `data/ecobin.db` automatically on first run, seeded with demo data.
 
 **Demo login** (created by the seed):
@@ -29,7 +29,7 @@ The server starts on `http://localhost:3000` by default and creates
 
 ## Connecting the frontend
 
-The frontend's `js/data.js` already points at `http://localhost:3000/api`.
+The frontend's `js/data.js` already points at `https://eco-bin-yfmb.onrender.com/api`.
 If you run the backend on a different host/port, either edit
 `ECOBIN_API_BASE` at the top of `js/data.js`, or set it before that script
 loads:
