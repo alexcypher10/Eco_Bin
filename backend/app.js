@@ -18,6 +18,7 @@ const ICONS = {
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
   leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-6 7-11 15-11 0 9-4 18-11 18z"/><path d="M4 20c3-3 6-6 15-15"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
 };
 
 const NAV_ITEMS = [
@@ -58,6 +59,9 @@ function renderSidebar(activeKey) {
 function renderTopbar({ title, showSearch = true }) {
   return `
     <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">
+        ${ICONS.menu}
+      </button>
       <h1>${title}</h1>
       ${showSearch ? `
       <div class="topbar-search">
@@ -71,7 +75,7 @@ function renderTopbar({ title, showSearch = true }) {
         </button>
         <div class="user-chip" id="user-chip">
           <div class="avatar">A</div>
-          <div>
+          <div class="user-chip-text">
             <div class="name">Admin User</div>
             <div class="role">Administrator</div>
           </div>
@@ -90,10 +94,27 @@ function mountShell({ page, title, showSearch = true }) {
   if (!shell) return;
   shell.innerHTML = `
     ${renderSidebar(page)}
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="main">
       ${renderTopbar({ title, showSearch })}
       <div class="content" id="page-content"></div>
     </div>`;
+
+  const sidebar = shell.querySelector(".sidebar");
+  const backdrop = document.getElementById("sidebar-backdrop");
+  const hamburgerBtn = document.getElementById("hamburger-btn");
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    backdrop.classList.add("visible");
+  }
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("visible");
+  }
+
+  if (hamburgerBtn) hamburgerBtn.addEventListener("click", openSidebar);
+  if (backdrop) backdrop.addEventListener("click", closeSidebar);
 
   const userChip = document.getElementById("user-chip");
   if (userChip) {
