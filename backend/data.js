@@ -9,7 +9,7 @@
    the default local port.
    ========================================================= */
 
-const ECOBIN_API_BASE = window.ECOBIN_API_BASE || "https://eco-bin-yfmb.onrender.com/api";
+// const ECOBIN_API_BASE = window.ECOBIN_API_BASE || "https://eco-bin-yfmb.onrender.com/api";
 
 const EcoBinAPI = (() => {
   const TOKEN_KEY = "ecobin_token";
